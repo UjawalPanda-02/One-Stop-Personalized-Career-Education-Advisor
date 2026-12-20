@@ -1429,3 +1429,39 @@ select.form-control {
   0% { transform: rotate(0deg); }
   100% { transform: rotate(360deg); }
 }
+/* CareerCompass */
+.nav {flex-wrap: wrap; gap: 12px; padding: 14px 20px}
+.nav__actions {display:flex; align-items:center; gap:6px}
+.nav__menu {display:flex; overflow:auto; white-space:nowrap; gap:18px}
+.nav__brand h2 {font-size:20px; letter-spacing:-.7px}
+.nav__brand h2::before {content:'◈'; margin-right:7px}
+.hero {background:radial-gradient(ellipse at 80% 0,#196259,transparent 60%),#10293d; min-height:90vh}
+.hero__content {padding:clamp(32px,7vw,100px) 0 22px}
+.hero__title {font-size:clamp(42px,6vw,80px);color:white;letter-spacing:-.045em;line-height:1.08;max-width:760px;margin:0 auto 24px}
+.hero__title small {display:block;font-size:12px;letter-spacing:3px;color:#9bf3cb;margin-bottom:22px}
+.hero__subtitle {color:#d5e6eb;font-size:18px;line-height:1.6}
+.hero .btn--primary {background:#abf1cd;color:#10293d}
+.hero .btn--outline {color:white;border:1px solid #88abaf}
+.feature-card,.dashboard-card,.career-result {border-radius:20px;padding:22px;overflow-wrap:anywhere}
+.tools,#comparison {display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin:20px 0}
+.tools {background:var(--color-surface);padding:18px;border:1px solid var(--color-border);border-radius:16px}
+.tools input:not([type=checkbox]) {border:1px solid var(--color-border);border-radius:8px;background:var(--color-background);padding:10px;color:inherit;max-width:100%}
+#comparison {align-items:stretch}
+#comparison article {flex:1 1 280px;min-width:0}
+#comparison label {display:block;margin:8px 0}
+#comparison p,#reply {margin:14px 0;white-space:pre-wrap}
+.answer-option {display:block;width:100%;color:inherit;text-align:left;background:var(--color-surface)}
+progress {accent-color:var(--color-primary)}
+#loginBtn {max-width:135px;overflow:hidden}
+#student {margin-top:12px}
+@media(max-width:1200px){
+  .nav__menu {order:3;width:100%;padding:6px 0}
+  .nav__actions {flex-direction:row;margin-left:auto}
+}
+@media(max-width:600px){
+  .nav {padding:8px 12px;gap:6px}
+  .nav__actions {width:100%;justify-content:space-between}
+  .dashboard-grid,.colleges-grid,.careers-grid,.scholarships-grid,.search-filters {grid-template-columns:1fr}
+  .tools>* {min-width:0}
+}
+.hero__title {text-wrap:balance}

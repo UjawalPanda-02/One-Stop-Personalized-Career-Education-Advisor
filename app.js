@@ -41,7 +41,7 @@ const appData = {
       "topRecruiters": ["TCS", "Infosys", "Wipro", "L&T", "BHEL"],
       "skills": ["Problem-solving", "Technical expertise", "Mathematics", "Innovation"],
       "entranceExams": ["JEE Main", "JEE Advanced", "BITSAT", "VITEEE"],
-      "compatibility": {"quantitative": 5, "analytical": 5, "technology": 5, "practical": 4}
+      "compatibility": {"quantitative": 5, "analytical": 5, "technology": 5, "practical": 4, "risk_tolerance": 2}
     },
     {
       "id": "medicine",
@@ -54,7 +54,7 @@ const appData = {
       "topRecruiters": ["AIIMS", "Government Hospitals", "Private Hospitals", "Healthcare Startups"],
       "skills": ["Biology", "Chemistry", "Empathy", "Decision-making", "Communication"],
       "entranceExams": ["NEET", "AIIMS", "JIPMER"],
-      "compatibility": {"scientific": 5, "social_impact": 5, "systematic": 4, "communication": 4}
+      "compatibility": {"psychology": 3, "scientific": 5, "social_impact": 5, "systematic": 4, "communication": 4}
     },
     {
       "id": "chartered_accountancy",
@@ -80,7 +80,7 @@ const appData = {
       "topRecruiters": ["Central Government", "State Governments", "Public Sector"],
       "skills": ["Leadership", "Communication", "Policy Understanding", "Social Awareness"],
       "entranceExams": ["UPSC CSE", "State PSC", "SSC CGL"],
-      "compatibility": {"public_service": 5, "social_impact": 5, "communication": 4, "leadership": 5}
+      "compatibility": {"public_service": 5, "social_impact": 5, "communication": 4, "social_science": 4, "humanities": 3}
     },
     {
       "id": "banking_finance",
@@ -93,7 +93,7 @@ const appData = {
       "topRecruiters": ["SBI", "HDFC", "ICICI", "Goldman Sachs", "JP Morgan"],
       "skills": ["Financial Analysis", "Risk Assessment", "Customer Service", "Mathematics"],
       "entranceExams": ["IBPS PO", "SBI PO", "RBI Grade B"],
-      "compatibility": {"financial": 5, "quantitative": 4, "systematic": 4, "stability": 4}
+      "compatibility": {"business": 4, "environment": 2, "career_growth": 2, "financial": 5, "quantitative": 4, "systematic": 4, "stability": 4}
     },
     {
       "id": "journalism_media",
@@ -119,7 +119,7 @@ const appData = {
       "topRecruiters": ["Google", "Microsoft", "Amazon", "TCS", "Infosys"],
       "skills": ["Programming", "Logical Thinking", "Problem Solving", "Mathematics"],
       "entranceExams": ["JEE Main", "BITSAT", "VITEEE", "COMEDK"],
-      "compatibility": {"technology": 5, "analytical": 5, "quantitative": 4, "problem_solving": 5}
+      "compatibility": {"technology": 5, "analytical": 5, "quantitative": 4, "flexibility": 2}
     },
     {
       "id": "teaching_education",
@@ -300,16 +300,8 @@ if (document.readyState === 'loading') {
 }
 
 function initializeApp() {
-    console.log('Initializing Career Guide application...');
     
     try {
-        // Check if user is logged in first
-        const userData = getUserData();
-        if (userData) {
-            currentUser = userData;
-            updateUIForLoggedInUser();
-        }
-        
         // Setup all event handlers
         setupNavigationHandlers();
         setupModalHandlers();
@@ -323,8 +315,8 @@ function initializeApp() {
         
         // Show initial section
         showSection('home');
+        setupPlanner();
         
-        console.log('Application initialized successfully');
     } catch (error) {
         console.error('Error initializing application:', error);
     }
@@ -332,20 +324,16 @@ function initializeApp() {
 
 // Navigation Functions
 function setupNavigationHandlers() {
-    console.log('Setting up navigation handlers...');
     
     try {
         // Main navigation links
         const navLinks = document.querySelectorAll('.nav__link');
-        console.log('Found nav links:', navLinks.length);
         
         navLinks.forEach((link, index) => {
-            console.log(`Setting up nav link ${index}:`, link.getAttribute('href'));
             link.addEventListener('click', (e) => {
                 e.preventDefault();
                 e.stopPropagation();
                 const sectionId = link.getAttribute('href').substring(1);
-                console.log('Navigation clicked:', sectionId);
                 showSection(sectionId);
                 
                 // Update active nav link
@@ -356,12 +344,10 @@ function setupNavigationHandlers() {
         
         // Header buttons with better error handling
         setupButton('registerBtn', () => {
-            console.log('Register button clicked');
             showModal('registrationModal');
         });
         
         setupButton('loginBtn', () => {
-            console.log('Login button clicked');
             if (currentUser) {
                 showSection('dashboard');
                 updateActiveNav('dashboard');
@@ -372,7 +358,6 @@ function setupNavigationHandlers() {
         
         // Hero buttons
         setupButton('getStartedBtn', () => {
-            console.log('Get Started clicked, user:', currentUser);
             if (currentUser) {
                 showSection('aptitude');
                 updateActiveNav('aptitude');
@@ -382,12 +367,10 @@ function setupNavigationHandlers() {
         });
         
         setupButton('learnMoreBtn', () => {
-            console.log('Learn More clicked');
             showSection('careers');
             updateActiveNav('careers');
         });
         
-        console.log('Navigation handlers setup complete');
     } catch (error) {
         console.error('Error setting up navigation:', error);
     }
@@ -396,7 +379,6 @@ function setupNavigationHandlers() {
 function setupButton(buttonId, handler) {
     const button = document.getElementById(buttonId);
     if (button) {
-        console.log(`Setting up button: ${buttonId}`);
         button.addEventListener('click', (e) => {
             e.preventDefault();
             e.stopPropagation();
@@ -417,11 +399,11 @@ function updateActiveNav(sectionId) {
 }
 
 function showSection(sectionId) {
-    console.log('Showing section:', sectionId);
+    if (sectionId === 'dashboard' && !currentUser) return showModal('loginModal');
+    window.scrollTo(0,0);
     
     try {
         const sections = document.querySelectorAll('.section');
-        console.log('Found sections:', sections.length);
         
         sections.forEach(section => {
             section.classList.add('hidden');
@@ -432,7 +414,6 @@ function showSection(sectionId) {
         if (targetSection) {
             targetSection.classList.remove('hidden');
             setTimeout(() => targetSection.classList.add('active'), 50);
-            console.log('Section', sectionId, 'is now visible');
             
             // Update dashboard when showing dashboard
             if (sectionId === 'dashboard' && currentUser) {
@@ -448,7 +429,6 @@ function showSection(sectionId) {
 
 // Modal Functions
 function setupModalHandlers() {
-    console.log('Setting up modal handlers...');
     
     try {
         // Modal close buttons
@@ -481,14 +461,12 @@ function setupModalHandlers() {
             });
         });
         
-        console.log('Modal handlers setup complete');
     } catch (error) {
         console.error('Error setting up modals:', error);
     }
 }
 
 function showModal(modalId) {
-    console.log('Showing modal:', modalId);
     const modal = document.getElementById(modalId);
     if (modal) {
         modal.classList.remove('hidden');
@@ -498,80 +476,13 @@ function showModal(modalId) {
 }
 
 function hideModal(modalId) {
-    console.log('Hiding modal:', modalId);
     const modal = document.getElementById(modalId);
     if (modal) {
         modal.classList.add('hidden');
     }
 }
 
-function handleRegistration(e) {
-    e.preventDefault();
-    console.log('Handling registration...');
-    
-    try {
-        const userData = {
-            fullName: document.getElementById('fullName').value,
-            email: document.getElementById('email').value,
-            phone: document.getElementById('phone').value,
-            currentClass: document.getElementById('currentClass').value,
-            stream: document.getElementById('stream').value,
-            state: document.getElementById('state').value,
-            profileComplete: 100
-        };
-        
-        console.log('User data:', userData);
-        
-        // Save user data
-        saveUserData(userData);
-        currentUser = userData;
-        
-        hideModal('registrationModal');
-        updateUIForLoggedInUser();
-        showSection('dashboard');
-        updateActiveNav('dashboard');
-        
-        // Clear form
-        e.target.reset();
-        
-        console.log('Registration completed successfully');
-    } catch (error) {
-        console.error('Error in registration:', error);
-        alert('Registration failed. Please try again.');
-    }
-}
-
-function handleLogin(e) {
-    e.preventDefault();
-    console.log('Handling login...');
-    
-    try {
-        const email = document.getElementById('loginEmail').value;
-        
-        // Simple login simulation
-        const userData = getUserData();
-        if (userData && userData.email === email) {
-            currentUser = userData;
-            hideModal('loginModal');
-            updateUIForLoggedInUser();
-            showSection('dashboard');
-            updateActiveNav('dashboard');
-            
-            // Clear form
-            e.target.reset();
-            
-            console.log('Login successful');
-        } else {
-            alert('User not found. Please register first.');
-        }
-    } catch (error) {
-        console.error('Error in login:', error);
-        alert('Login failed. Please try again.');
-    }
-}
-
 function updateUIForLoggedInUser() {
-    console.log('Updating UI for logged in user:', currentUser);
     
     try {
         const loginBtn = document.getElementById('loginBtn');
@@ -593,7 +504,6 @@ function updateUIForLoggedInUser() {
 
 // Aptitude Test Functions
 function setupAptitudeTest() {
-    console.log('Setting up aptitude test...');
     
     try {
         setupButton('startTestBtn', startAptitudeTest);
@@ -604,14 +514,12 @@ function setupAptitudeTest() {
             updateActiveNav('careers');
         });
         
-        console.log('Aptitude test setup complete');
     } catch (error) {
         console.error('Error setting up aptitude test:', error);
     }
 }
 
 function startAptitudeTest() {
-    console.log('Starting aptitude test...');
     
     if (!currentUser) {
         showModal('registrationModal');
@@ -635,9 +543,8 @@ function startAptitudeTest() {
 function displayQuestion() {
     try {
         const question = appData.aptitudeQuestions[currentQuestionIndex];
-        console.log('Displaying question:', currentQuestionIndex + 1, question.question);
         
-        document.getElementById('questionText').textContent = question.question;
+        document.getElementById('questionText').textContent = hindi ? translations[currentQuestionIndex] : question.question;
         document.getElementById('questionProgress').textContent = `Question ${currentQuestionIndex + 1} of ${appData.aptitudeQuestions.length}`;
         
         const progress = ((currentQuestionIndex + 1) / appData.aptitudeQuestions.length) * 100;
@@ -647,9 +554,9 @@ function displayQuestion() {
         optionsContainer.innerHTML = '';
         
         question.options.forEach((option, index) => {
-            const optionDiv = document.createElement('div');
+            const optionDiv = document.createElement('button');
             optionDiv.className = 'answer-option';
-            optionDiv.textContent = option;
+            optionDiv.textContent = hindi ? ['पूर्ण सहमति','सहमत','तटस्थ','असहमत','पूर्ण असहमति'][index] : option;
             optionDiv.addEventListener('click', () => selectAnswer(index));
             
             if (aptitudeAnswers[question.id] === index) {
@@ -677,7 +584,6 @@ function selectAnswer(optionIndex) {
     try {
         const question = appData.aptitudeQuestions[currentQuestionIndex];
         aptitudeAnswers[question.id] = optionIndex;
-        console.log('Answer selected:', optionIndex, 'for question', question.id);
         
         // Update UI
         const options = document.querySelectorAll('.answer-option');
@@ -707,9 +613,11 @@ function nextQuestion() {
 }
 
 function finishTest() {
-    console.log('Finishing test...');
     try {
+        currentUser.answers = {...aptitudeAnswers};
+        persist();
         calculateResults();
+        el('comparison').replaceChildren(); comparison(0); comparison(1);
         displayResults();
         
         document.getElementById('testQuestions').classList.add('hidden');
@@ -717,46 +625,6 @@ function finishTest() {
     } catch (error) {
         console.error('Error finishing test:', error);
     }
-}
-
-function calculateResults() {
-    console.log('Calculating results...');
-    const scores = {};
-    
-    appData.aptitudeQuestions.forEach(question => {
-        const answer = aptitudeAnswers[question.id];
-        const score = 5 - answer; // Reverse scoring (Strongly Agree = 5, Strongly Disagree = 1)
-        
-        if (!scores[question.category]) {
-            scores[question.category] = 0;
-        }
-        scores[question.category] += score;
-    });
-    
-    console.log('Category scores:', scores);
-    
-    // Match scores with career compatibilities
-    const careerMatches = appData.careerPaths.map(career => {
-        let totalMatch = 0;
-        let compatibilityCount = 0;
-        
-        if (career.compatibility) {
-            Object.keys(career.compatibility).forEach(trait => {
-                if (scores[trait]) {
-                    totalMatch += (scores[trait] / 25) * career.compatibility[trait]; // Max score per category is 25 (5 questions * 5 points)
-                    compatibilityCount++;
-                }
-            });
-        }
-        
-        return {
-            ...career,
-            matchScore: compatibilityCount > 0 ? totalMatch / compatibilityCount : 0
-        };
-    });
-    
-    testResults = careerMatches.sort((a, b) => b.matchScore - a.matchScore).slice(0, 5);
-    console.log('Test results:', testResults);
 }
 
 function displayResults() {
@@ -775,7 +643,7 @@ function displayResults() {
                 <p>${career.description}</p>
                 <p><strong>Stream:</strong> ${career.stream}</p>
                 <p><strong>Salary Range:</strong> Entry: ${career.salaryRange.entry}, Mid: ${career.salaryRange.mid}, Senior: ${career.salaryRange.senior}</p>
-                <span class="compatibility-score">${percentage}% Match</span>
+                <p>${career.reason}</p><progress max="100" value="${percentage}"></progress> <span class="compatibility-score">${percentage}% Match</span>
             `;
             
             resultsContainer.appendChild(resultDiv);
@@ -787,7 +655,6 @@ function displayResults() {
 
 // Career Paths Functions
 function renderCareerPaths() {
-    console.log('Rendering career paths...');
     try {
         const careersGrid = document.getElementById('careersGrid');
         if (!careersGrid) {
@@ -814,7 +681,6 @@ function renderCareerPaths() {
             });
         });
         
-        console.log('Career paths rendered successfully');
     } catch (error) {
         console.error('Error rendering careers:', error);
     }
@@ -869,7 +735,6 @@ function filterCareers(stream) {
 
 // Colleges Functions
 function renderColleges() {
-    console.log('Rendering colleges...');
     try {
         const collegesGrid = document.getElementById('collegesGrid');
         if (!collegesGrid) {
@@ -885,7 +750,6 @@ function renderColleges() {
         });
         
         setupCollegeFilters();
-        console.log('Colleges rendered successfully');
     } catch (error) {
         console.error('Error rendering colleges:', error);
     }
@@ -954,15 +818,17 @@ function filterColleges() {
         const course = document.getElementById('courseFilter').value;
         
         const collegeCards = document.querySelectorAll('.college-card');
-        collegeCards.forEach(card => {
+        collegeCards.forEach((card, index) => {
             const collegeName = card.querySelector('.college-card__name').textContent.toLowerCase();
             const collegeLocation = card.querySelector('.college-card__location').textContent;
-            const collegeCourses = card.querySelector('.college-card__body').textContent;
-            
+            const college = appData.colleges[index];
             const matchesSearch = collegeName.includes(searchTerm);
             const matchesLocation = !location || collegeLocation.includes(location);
-            const matchesCourse = !course || collegeCourses.includes(course);
-            
+            const maximum = Number(college.fees.replaceAll(',', '').match(/\d+/g)[1]);
+            const matchesCourse = (!el('budget').value || maximum <= Number(el('budget').value)) &&
+                college.courses.some(c => c.name.replaceAll('.', '').includes(course.replaceAll('.', '')) &&
+                    (!el('marks').value || parseFloat(c.cutoff) <= Number(el('marks').value)));
+
             if (matchesSearch && matchesLocation && matchesCourse) {
                 card.style.display = 'block';
             } else {
@@ -976,7 +842,6 @@ function filterColleges() {
 
 // Timeline Functions
 function renderTimeline() {
-    console.log('Rendering timeline...');
     try {
         const timelineContainer = document.getElementById('timelineContainer');
         if (!timelineContainer) {
@@ -1010,7 +875,6 @@ function renderTimeline() {
             timelineContainer.appendChild(monthDiv);
         });
         
-        console.log('Timeline rendered successfully');
     } catch (error) {
         console.error('Error rendering timeline:', error);
     }
@@ -1018,7 +882,6 @@ function renderTimeline() {
 
 // Scholarships Functions
 function renderScholarships() {
-    console.log('Rendering scholarships...');
     try {
         const scholarshipsGrid = document.getElementById('scholarshipsGrid');
         if (!scholarshipsGrid) {
@@ -1033,7 +896,6 @@ function renderScholarships() {
             scholarshipsGrid.appendChild(scholarshipCard);
         });
         
-        console.log('Scholarships rendered successfully');
     } catch (error) {
         console.error('Error rendering scholarships:', error);
     }
@@ -1051,7 +913,7 @@ function createScholarshipCard(scholarship) {
             <p><strong>Subjects:</strong> ${scholarship.subjects}</p>
         </div>
         <div class="scholarship-deadline">Deadline: ${scholarship.deadline}</div>
-        <button class="btn btn--primary btn--sm">Learn More</button>
+        <strong class="eligibility"></strong>
     `;
     
     return card;
@@ -1059,7 +921,6 @@ function createScholarshipCard(scholarship) {
 
 // Dashboard Functions
 function updateDashboard() {
-    console.log('Updating dashboard...');
     try {
         updateProfileProgress();
         updateRecommendedCareers();
@@ -1111,66 +972,6 @@ function updateRecommendedCareers() {
         }
     } catch (error) {
         console.error('Error updating recommended careers:', error);
-    }
-}
-
-function updateSavedColleges() {
-    try {
-        const container = document.getElementById('savedColleges');
-        if (container) {
-            container.innerHTML = '<p>Save colleges you\'re interested in to see them here</p>';
-        }
-    } catch (error) {
-        console.error('Error updating saved colleges:', error);
-    }
-}
-
-function updateUpcomingDeadlines() {
-    try {
-        const container = document.getElementById('upcomingDeadlines');
-        if (!container) return;
-        
-        container.innerHTML = '';
-        
-        // Get current month's events
-        const currentMonth = new Date().toLocaleString('default', { month: 'long' });
-        const monthData = appData.timeline.find(month => month.month === currentMonth);
-        
-        if (monthData && monthData.events.length > 0) {
-            monthData.events.slice(0, 3).forEach(event => {
-                const div = document.createElement('div');
-                div.className = 'deadline-item';
-                div.innerHTML = `
-                    <strong>${event.event}</strong>
-                    <span>${event.date} ${currentMonth}</span>
-                `;
-                container.appendChild(div);
-            });
-        } else {
-            container.innerHTML = '<p>No upcoming deadlines this month</p>';
-        }
-    } catch (error) {
-        console.error('Error updating upcoming deadlines:', error);
-    }
-}
-
-// Utility Functions
-function saveUserData(userData) {
-    console.log('Saving user data:', userData);
-    try {
-        window.careerGuideUser = userData;
-        console.log('User data saved successfully');
-    } catch (e) {
-        console.error('Unable to save user data:', e);
-    }
-}
-
-function getUserData() {
-    try {
-        return window.careerGuideUser || null;
-    } catch (e) {
-        console.error('Unable to load user data:', e);
-        return null;
     }
 }
 
