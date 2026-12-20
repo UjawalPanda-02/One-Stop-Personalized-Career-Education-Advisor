@@ -10,7 +10,7 @@ with sync_playwright() as pw:
     p.set_default_timeout(3500)
     errors = []
     p.on("pageerror", lambda e: errors.append(str(e)))
-    p.goto("http://127.0.0.1:8010/")
+    p.goto(os.getenv("TEST_URL", "http://127.0.0.1:8010/"))
     p.wait_for_selector("#comparison select", state="attached")
     if os.getenv("SCREENSHOT"):
         p.screenshot(path="home.png")
@@ -44,6 +44,9 @@ with sync_playwright() as pw:
         p.click("#report")
     assert "Engineering" in download.value.path().read_text()
     p.click('a[href="#colleges"]')
+    assert p.locator("#colleges a[href^='https://']").count() == 4
+    assert not p.locator("#colleges details").evaluate("d => d.open")
+    p.click("#colleges summary")
     p.fill("#budget", "10000")
     assert p.locator(".college-card:visible").count() == 1
     p.locator(".college-card:visible button").click()
@@ -78,6 +81,9 @@ with sync_playwright() as pw:
         p.click("#coach button")
         p.wait_for_selector("#reply:text('Gemini is offline')")
     p.click('a[href="#scholarships"]')
+    assert p.locator("#scholarships a[href^='https://']").count() == 4
+    assert not p.locator("#scholarships details").evaluate("d => d.open")
+    p.click("#scholarships summary")
     p.fill("#income", "200000")
     p.fill("#percent", "70")
     p.check("#wb")

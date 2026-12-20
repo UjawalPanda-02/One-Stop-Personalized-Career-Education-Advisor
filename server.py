@@ -11,9 +11,18 @@ from fastapi import FastAPI, HTTPException, Request as Incoming, Response
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
-app = FastAPI()
+production = os.getenv("PRODUCTION") == "1"
+app = FastAPI(openapi_url=None if production else "/openapi.json")
 root = Path(__file__).parent
-engine = sa.create_engine(os.getenv("DATABASE_URL", "sqlite:///advisor.db"))
+database = sa.engine.make_url(os.getenv("DATABASE_URL", "sqlite:///advisor.db"))
+if database.drivername in ("postgres", "postgresql"):
+    database = database.set(drivername="postgresql+psycopg")
+if production:
+    if database.drivername != "postgresql+psycopg":
+        raise RuntimeError("Production requires a persistent PostgreSQL DATABASE_URL")
+    if database.query.get("sslmode") not in ("require", "verify-ca", "verify-full"):
+        raise RuntimeError("Set sslmode=require or stronger on the PostgreSQL connection")
+engine = sa.create_engine(database, pool_pre_ping=True)
 metadata = sa.MetaData()
 users = sa.Table(
     "students",
@@ -37,7 +46,22 @@ async def protect(request: Incoming, call_next):
     response = await call_next(request)
     response.headers["Cache-Control"] = "no-store"
     response.headers["X-Frame-Options"] = "DENY"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    if production:
+        response.headers["Strict-Transport-Security"] = "max-age=31536000"
+        response.headers["Content-Security-Policy"] = (
+            "default-src 'self'; style-src 'self' 'unsafe-inline'; "
+            "object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
+        )
     return response
+
+
+@app.get("/healthz")
+def readiness():
+    with engine.connect() as db:
+        db.execute(sa.select(users.c.email).limit(0))
+    return {"status": "ok"}
 
 
 @app.get("/")
@@ -91,7 +115,7 @@ def sign_in(email, response):
         token,
         httponly=True,
         samesite="strict",
-        secure=os.getenv("HTTPS_ONLY") == "1",
+        secure=production or os.getenv("HTTPS_ONLY") == "1",
         max_age=duration,
     )
     return {"ok": True}

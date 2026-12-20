@@ -45,7 +45,20 @@ Set variables in the server environment. Keep credentials out of Git.
 | GEMINI_MODEL | Defaults to gemini-2.5-flash. Choose an available Gemini text model. |
 | HTTPS_ONLY | Set to 1 behind HTTPS to require secure session cookies. |
 
-For development only. Before public deployment add rate limits, email verification, account recovery, data deletion and a student privacy review. Use HTTPS and protect database backups.
+Before collecting real student data, add rate limits, email verification, account recovery, data deletion and a student privacy review. Use HTTPS and protect database backups.
+
+## Render deployment
+
+The included [Blueprint](render.yaml) describes one free web service with automatic deploys disabled. It does not provision a database. Free services can sleep and are intended for evaluation. For continuous availability, select an appropriate paid plan after reviewing costs.
+
+1. Connect the GitHub repository in Render and create a Blueprint from main. Review the service and pricing.
+2. Supply DATABASE_URL through Render as an existing PostgreSQL connection string with sslmode=require or stronger. Prefer verify-full with a trusted certificate. The database user needs permission to create the students table. Local SQLite accounts are not migrated.
+3. Apply the Blueprint. The health check at /healthz checks database connectivity and table access. Verify HTTPS, account creation, login and persistence after restart with synthetic data before accepting users. Keep backups and test recovery.
+4. For later releases, deploy the reviewed main commit manually. Roll back to a known good deployment if health checks fail.
+
+PRODUCTION=1 requires PostgreSQL, rejects connections configured without a TLS requirement, sets secure cookies and enables a restrictive content security policy. The optional Gemini key belongs in the hosting service's secret settings.
+
+College and scholarship pages link to provider portals. These destinations and the current admission cycle still require review. Practice data is collapsed by default. Do not use it to determine eligibility or make payments.
 
 ## Browser smoke test
 

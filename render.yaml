@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: careercompass-advisor
+    runtime: python
+    plan: free
+    branch: main
+    autoDeployTrigger: "off"
+    buildCommand: python -m pip install -r requirements.txt
+    startCommand: python -m uvicorn server:app --host 0.0.0.0 --port $PORT --limit-concurrency 16
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.12"
+      - key: PRODUCTION
+        value: "1"
+      - key: DATABASE_URL
+        sync: false
